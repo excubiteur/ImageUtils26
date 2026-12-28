@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,13 +10,17 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ipp/ippcore.h>
+module;
 
+#include <ipp/ippcore.h>
 #include <expected>
 #include <string>
 #include <variant>
+#include <ipp/ippdefs.h>
 
-namespace IppUtils26 {
+export module IppUtils26:IppError;
+
+export namespace IppUtils26 {
 
 struct IppSuccess {};
 

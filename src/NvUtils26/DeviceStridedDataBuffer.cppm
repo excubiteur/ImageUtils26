@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,12 +10,24 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/BufferBase.h>
-#include <NvUtils26/Allocator.h>
-#include <NvUtils26/BufferForward.h>
-#include <NvUtils26/DeviceBuffer.h>
+module;
 
-namespace NvUtils26 {
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <optional>
+#include <expected>
+#include <span>
+#include <cuda_runtime.h>
+
+export module NvUtils26:DeviceStridedDataBuffer;
+
+export import ImageUtils26;
+import :Allocator;
+import :BufferForward;
+import :DeviceBuffer;
+
+export namespace NvUtils26 {
 
 template <typename DataTypeT,
           ImageUtils26::IsGeneralStrideInBytes auto StrideInBytesT,

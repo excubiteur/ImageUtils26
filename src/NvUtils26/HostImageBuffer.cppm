@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,26 +10,33 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/BufferAdaptor.h>
-#include <NvUtils26/BufferForward.h>
+module;
 
 #include <format>
+#include <string>
+#include <utility>
+#include <optional>
+#include <expected>
+#include <cuda_runtime.h>
 
-namespace NvUtils26 {
+export module NvUtils26:HostImageBuffer;
 
-template <typename DataTypeT,
-          ImageUtils26::IsGeneralStrideInBytes auto StrideInBytesT,
-          ImageUtils26::IsGeneralHeight auto HeightT>
-class HostStridedDataBuffer
-    : public ImageUtils26::StridedDataBufferAdaptor<
-          DataTypeT, StrideInBytesT, HeightT> {
+export import ImageUtils26;
+import :BufferForward;
+
+export namespace NvUtils26 {
+
+template <typename DataTypeT, auto ChannelsT, auto WidthT, auto HeightT>
+class HostImageBuffer
+    : public ImageUtils26::ImageBufferAdaptor<DataTypeT, ChannelsT, WidthT,
+                                              HeightT> {
  public:
-  using ImageUtils26::StridedDataBufferAdaptor<
-      DataTypeT, StrideInBytesT, HeightT>::StridedDataBufferAdaptor;
+  using ImageUtils26::ImageBufferAdaptor<DataTypeT, ChannelsT, WidthT,
+                                         HeightT>::ImageBufferAdaptor;
 
   template <typename Allocator>
-  using DeviceBufferType = DeviceStridedDataBuffer<DataTypeT, StrideInBytesT,
-                                                   HeightT, Allocator>;
+  using DeviceBufferType =
+      DeviceImageBuffer<DataTypeT, ChannelsT, WidthT, HeightT, Allocator>;
 
   template <typename Allocator = DefaultAllocator>
   std::expected<DeviceBufferType<Allocator>, std::string> toDevice(
@@ -41,8 +47,8 @@ class HostStridedDataBuffer
     CurrentDeviceBufferType buffer(allocationStream, deallocationStream);
 
     return buffer.state()
-        .and_then([this, &buffer, &allocationStream] {
-          constexpr auto size = HostStridedDataBuffer::bufferSizeInBytes;
+        .and_then([this, &buffer, &allocationStream] { 
+          constexpr auto size = (ImageUtils26::SizeOfPixelChannel<DataTypeT> * ChannelsT * WidthT * HeightT).value;
 
           if (allocationStream)
             return checkResult(cudaMemcpyAsync(

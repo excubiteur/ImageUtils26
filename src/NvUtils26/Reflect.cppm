@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,12 +10,18 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-
-#include <ImageUtils26/TypedValues.h>
+module;
 
 #include <string>
+#include <cstddef>
+#include <nppdefs.h>
 
-namespace NvUtils26 {
+export module NvUtils26:Reflect;
+
+export import ImageUtils26;
+import :DataType;
+
+export namespace NvUtils26 {
 
 template <NppData T>
 constexpr const char* ComponentName = "";

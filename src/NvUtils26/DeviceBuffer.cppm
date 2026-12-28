@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,16 +10,22 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <NvUtils26/Error.h>
-#include <cuda_runtime.h>
+module;
 
+#include <cuda_runtime.h>
 #include <expected>
 #include <format>
 #include <optional>
 #include <span>
 #include <utility>
+#include <cstddef>
+#include <string>
 
-namespace NvUtils26 {
+export module NvUtils26:DeviceBuffer;
+
+import :Error;
+
+export namespace NvUtils26 {
 
 template <typename Allocator>
 class DeviceBuffer {

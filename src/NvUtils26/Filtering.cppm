@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,18 +10,30 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <MetaUtils26/FindFunction.h>
-#include <NvUtils26/DataType.h>
-#include <NvUtils26/DeviceImageBuffer.h>
-#include <NvUtils26/DeviceStridedDataBuffer.h>
-#include <NvUtils26/NppError.h>
-#include <NvUtils26/Reflect.h>
+module;
 
 #include <nppi_filtering_functions.h>
-
 #include <utility>
+#include <concepts>
+#include <cstddef>
+#include <string>
+#include <type_traits>
+#include <optional>
+#include <expected>
+#include <meta>
+#include <cuda_runtime.h>
+#include <nppdefs.h>
 
-namespace NvUtils26 {
+export module NvUtils26:Filtering;
+
+export import MetaUtils26;
+import :DataType;
+import :DeviceImageBuffer;
+import :DeviceStridedDataBuffer;
+import :NppError;
+import :Reflect;
+
+export namespace NvUtils26 {
 
 template <ImageUtils26::IsWidth auto width, ImageUtils26::IsHeight auto height,
           typename Allocator = DefaultAllocator>

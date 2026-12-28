@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,14 +10,18 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <nppdefs.h>
+module;
 
+#include <nppdefs.h>
 #include <expected>
 #include <meta>
 #include <string>
 #include <variant>
+#include <tuple>
 
-namespace NvUtils26 {
+export module NvUtils26:NppError;
+
+export namespace NvUtils26 {
 
 struct NppSuccess {};
 

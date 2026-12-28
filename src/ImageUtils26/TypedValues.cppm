@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,13 +10,20 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <MetaUtils26/TemplateTraits.h>
+module;
 
 #include <compare>
 #include <cstdint>
 #include <utility>
+#include <concepts>
+#include <cstddef>
+#include <meta>
 
-namespace ImageUtils26 {
+export module ImageUtils26:TypedValues;
+
+export import MetaUtils26;
+
+export namespace ImageUtils26 {
 
 // Strongly Typed Values - always clear what a number or value is
 // Parameters channels, width and height can be either compile time or runtime
@@ -33,10 +39,10 @@ struct PixelChannelSize {
 };
 
 template <typename T>
-static constexpr auto SizeOfDataElement = DataElementSize<T>{};
+inline constexpr auto SizeOfDataElement = DataElementSize<T>{};
 
 template <typename T>
-static constexpr auto SizeOfPixelChannel = PixelChannelSize<T>{};
+inline constexpr auto SizeOfPixelChannel = PixelChannelSize<T>{};
 
 struct Width {
   std::uint16_t value;
@@ -195,29 +201,29 @@ constexpr auto GetHeightValue(std::convertible_to<std::uint16_t> auto v) {
 template <auto V>
   requires(std::convertible_to<decltype(V), std::uint16_t> ||
            IsWidth<decltype(V)>)
-static constexpr auto FixedWidth =
+inline constexpr auto FixedWidth =
     ConstExprWidth<TypedValuesPrivate::GetWidthValue(V)>{};
 
 template <auto V>
   requires(std::convertible_to<decltype(V), std::uint16_t> ||
            IsHeight<decltype(V)>)
-static constexpr auto FixedHeight =
+inline constexpr auto FixedHeight =
     ConstExprHeight<TypedValuesPrivate::GetHeightValue(V)>{};
 
 template <auto V>
   requires(std::convertible_to<decltype(V), std::size_t> ||
            IsStrideInBytes<decltype(V)>)
-static constexpr auto FixedStrideInBytes =
+inline constexpr auto FixedStrideInBytes =
     ConstExprStrideInBytes<TypedValuesPrivate::GetStrideInBytesValue(V)>{};
 
 template <Channels V>
-static constexpr auto FixedChannels = ConstExprChannels<V>{};
+inline constexpr auto FixedChannels = ConstExprChannels<V>{};
 
 template <typename T>
-static constexpr auto FixedDataType = ConstExprDataType<T>{};
+inline constexpr auto FixedDataType = ConstExprDataType<T>{};
 
 template <typename T>
-static constexpr auto FixedPixelChannelType = ConstExprPixelChannelType<T>{};
+inline constexpr auto FixedPixelChannelType = ConstExprPixelChannelType<T>{};
 
 // Concepts
 

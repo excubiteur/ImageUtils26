@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,18 +10,26 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <MetaUtils26/FindFunction.h>
-#include <ImageUtils26/BufferAdaptor.h>
-#include <IppUtils26/IppError.h>
-#include <IppUtils26/Reflect.h>
+module;
 
 #include <ipp/ippcv.h>
 #include <ipp/ippi.h>
-
 #include <boost/array.hpp>
 #include <format>
+#include <cstddef>
+#include <string>
+#include <expected>
+#include <meta>
+#include <ipp/ippdefs.h>
 
-namespace IppUtils26 {
+export module IppUtils26:Filtering;
+
+export import MetaUtils26;
+export import ImageUtils26;
+import :IppError;
+import :Reflect;
+
+export namespace IppUtils26 {
 
 // Scratch memory. IPP only reports the required size at runtime, so the array
 // has a compile time capacity which is checked against it by state().

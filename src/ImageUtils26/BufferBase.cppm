@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,9 +10,16 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/TypedValues.h>
+module;
 
-namespace ImageUtils26 {
+#include <concepts>
+#include <cstddef>
+
+export module ImageUtils26:BufferBase;
+
+import :TypedValues;
+
+export namespace ImageUtils26 {
 
 template <typename DataTypeT>
 class DataSpec {

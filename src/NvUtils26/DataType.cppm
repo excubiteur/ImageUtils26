@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,9 +10,14 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <nppdefs.h>
+module;
 
-namespace NvUtils26 {
+#include <nppdefs.h>
+#include <concepts>
+
+export module NvUtils26:DataType;
+
+export namespace NvUtils26 {
 
 template <typename T>
 concept NppData = std::same_as<T, Npp8u> || std::same_as<T, Npp8s> ||

@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,10 +10,14 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/TypedValues.h>
-#include <NvUtils26/Allocator.h>
+module;
 
-namespace NvUtils26 {
+export module NvUtils26:BufferForward;
+
+export import ImageUtils26;
+import :Allocator;
+
+export namespace NvUtils26 {
 
 template <typename DataTypeT, auto ChannelsT = ImageUtils26::RuntimeChannels{},
           auto WidthT = ImageUtils26::RuntimeWidth{},

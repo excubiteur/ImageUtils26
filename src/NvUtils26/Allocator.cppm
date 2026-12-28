@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,10 +10,17 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <NvUtils26/Error.h>
-#include <cuda_runtime.h>
+module;
 
-namespace NvUtils26 {
+#include <cuda_runtime.h>
+#include <string>
+#include <expected>
+
+export module NvUtils26:Allocator;
+
+import :Error;
+
+export namespace NvUtils26 {
 
 struct DefaultAllocator {
   std::expected<void, std::string> allocate(void** devPtr, size_t size) {

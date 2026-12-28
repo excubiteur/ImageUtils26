@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,17 +10,10 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <cuda_runtime.h>
+export module IppUtils26;
 
-#include <expected>
-#include <format>
-
-namespace NvUtils26 {
-
-inline std::expected<void, std::string> checkResult(cudaError_t error) {
-  if (!error) return {};
-  return std::unexpected{
-      std::format("{}:{}", cudaGetErrorName(error), cudaGetErrorString(error))};
-}
-
-}  // namespace NvUtils26
+export import :DataType;
+export import :Filtering;
+export import :IppError;
+export import :Reflect;
+export import :Voronoi;

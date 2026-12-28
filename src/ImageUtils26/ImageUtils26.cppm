@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,14 +10,11 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ipp/ippbase.h>
+export module ImageUtils26;
 
-#include <concepts>
-
-namespace IppUtils26 {
-
-template <typename T>
-concept IppData = std::same_as<T, Ipp8u> || std::same_as<T, Ipp16u> ||
-                  std::same_as<T, Ipp16s> || std::same_as<T, Ipp32f>;
-
-}  // namespace IppUtils26
+export import :Abbreviated;
+export import :BufferAdaptor;
+export import :BufferBase;
+export import :CoreAbbreviated;
+export import :ImageTraits;
+export import :TypedValues;

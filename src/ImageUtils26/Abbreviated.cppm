@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,9 +10,13 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/CoreAbbreviated.h>
+module;
 
-namespace ImageUtils26 {
+export module ImageUtils26:Abbreviated;
+
+import :CoreAbbreviated;
+
+export namespace ImageUtils26 {
 
 namespace Abbreviated {
 

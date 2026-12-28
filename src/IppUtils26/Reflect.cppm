@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,12 +10,18 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/TypedValues.h>
-#include <IppUtils26/DataType.h>
+module;
 
 #include <string>
+#include <cstddef>
+#include <ipp/ippdefs.h>
 
-namespace IppUtils26 {
+export module IppUtils26:Reflect;
+
+export import ImageUtils26;
+import :DataType;
+
+export namespace IppUtils26 {
 
 template <IppData T>
 constexpr const char* ComponentName = "";

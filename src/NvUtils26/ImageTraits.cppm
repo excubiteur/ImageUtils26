@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,10 +10,14 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/ImageTraits.h>
-#include <NvUtils26/BufferForward.h>
+module;
 
-namespace NvUtils26 {
+export module NvUtils26:ImageTraits;
+
+export import ImageUtils26;
+import :BufferForward;
+
+export namespace NvUtils26 {
 
 template <typename T, ImageUtils26::Channels channels,
           ImageUtils26::Width width, ImageUtils26::Height height>

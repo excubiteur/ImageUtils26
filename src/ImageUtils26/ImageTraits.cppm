@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,10 +10,16 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/TypedValues.h>
-#include <ImageUtils26/BufferAdaptor.h>
+module;
 
-namespace ImageUtils26 {
+#include <cstddef>
+
+export module ImageUtils26:ImageTraits;
+
+import :TypedValues;
+import :BufferAdaptor;
+
+export namespace ImageUtils26 {
 
 template <typename DataType, ImageUtils26::Channels channels,
           ImageUtils26::Width width, ImageUtils26::Height height>

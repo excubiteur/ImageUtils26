@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,11 +10,15 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/BufferBase.h>
+module;
 
 #include <span>
 
-namespace ImageUtils26 {
+export module ImageUtils26:BufferAdaptor;
+
+import :BufferBase;
+
+export namespace ImageUtils26 {
 
 template <typename DataTypeT, auto ChannelsT = ImageUtils26::RuntimeChannels{},
           auto WidthT = ImageUtils26::RuntimeWidth{},

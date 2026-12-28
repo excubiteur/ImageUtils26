@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,12 +10,18 @@
  * See https://unlicense.org/ for the full license text.
  */
 
+module;
 
-#include <NvUtils26/Error.h>
 #include <cuda_runtime.h>
 #include <nppdefs.h>
+#include <string>
+#include <expected>
 
-namespace NvUtils26 {
+export module NvUtils26:StreamContext;
+
+import :Error;
+
+export namespace NvUtils26 {
 
 // NPP's _Ctx functions need the device properties of the stream they run on
 inline std::expected<NppStreamContext, std::string> makeStreamContext(

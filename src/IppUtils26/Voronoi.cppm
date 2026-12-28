@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,16 +10,21 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/BufferAdaptor.h>
+module;
 
 #include <boost/array.hpp>
-
 #include <limits>
+#include <cstddef>
+#include <ipp/ippdefs.h>
+
+export module IppUtils26:Voronoi;
+
+export import ImageUtils26;
 
 // IPP has no Voronoi output, so this is plain C++ (not IPP): the exact two pass
 // algorithm of Felzenszwalb and Huttenlocher, keeping track of the closest site.
 
-namespace IppUtils26 {
+export namespace IppUtils26 {
 
 // Writes the (x, y) of the closest site for every pixel, or (-1, -1) if the
 // image has no sites

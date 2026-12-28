@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,12 +10,18 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/ImageTraits.h>
-#include <ImageUtils26/TypedValues.h>
+module;
 
-#include "NvUtils26/ImageTraits.h"
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
 
-namespace ImageUtils26 {
+export module ImageUtils26:CoreAbbreviated;
+
+import :ImageTraits;
+import :TypedValues;
+
+export namespace ImageUtils26 {
 
 namespace Abbreviated {
 
@@ -24,12 +29,12 @@ using W = Width;
 using H = Height;
 
 template<typename T>
-static constexpr auto D = DataElementSize<T>{};
+inline constexpr auto D = DataElementSize<T>{};
 
-static constexpr auto C1 = Channels::C1;
-static constexpr auto C2 = Channels::C2;
-static constexpr auto C3 = Channels::C3;
-static constexpr auto C4 = Channels::C4;
+inline constexpr auto C1 = Channels::C1;
+inline constexpr auto C2 = Channels::C2;
+inline constexpr auto C3 = Channels::C3;
+inline constexpr auto C4 = Channels::C4;
 
 // For CTAD deduction guides
 // Properties fixed at compile time

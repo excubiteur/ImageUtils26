@@ -1,4 +1,3 @@
-#pragma once
 /*
  * Copyright © 2026 Frederick Koh
  *
@@ -11,18 +10,21 @@
  * See https://unlicense.org/ for the full license text.
  */
 
-#include <ImageUtils26/CoreAbbreviated.h>
-#include <NvUtils26/ImageTraits.h>
+module;
 
-namespace NvUtils26 {
+#include <cuda_runtime.h>
+#include <expected>
+#include <format>
+#include <string>
 
-namespace Abbreviated {
+export module NvUtils26:Error;
 
-using namespace ImageUtils26::Abbreviated;
+export namespace NvUtils26 {
 
-using NvUtils26::ImageDimensions;
-using NvUtils26::ImageProperties;
-
-}  // namespace Abbreviated
+inline std::expected<void, std::string> checkResult(cudaError_t error) {
+  if (!error) return {};
+  return std::unexpected{
+      std::format("{}:{}", cudaGetErrorName(error), cudaGetErrorString(error))};
+}
 
 }  // namespace NvUtils26

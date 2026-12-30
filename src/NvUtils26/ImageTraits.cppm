@@ -20,15 +20,18 @@ import :BufferForward;
 export namespace NvUtils26 {
 
 template <typename T, ImageUtils26::Channels channels,
-          ImageUtils26::Width width, ImageUtils26::Height height>
+          ImageUtils26::Width width, ImageUtils26::Height height,
+          ImageUtils26::ImageFormat format =
+              ImageUtils26::ImageFormat::Unspecified>
 struct ImageBufferProperties
-    : ImageUtils26::ImageBufferProperties<T, channels, width, height> {
+    : ImageUtils26::ImageBufferProperties<T, channels, width, height, format> {
   using HostImageBuffer =
-      NvUtils26::HostImageBuffer<T, channels, width, height>;
+      NvUtils26::HostImageBuffer<T, channels, width, height, format>;
 
   template <typename Allocator = DefaultAllocator>
   using DeviceImageBuffer =
-      NvUtils26::DeviceImageBuffer<T, channels, width, height, Allocator>;
+      NvUtils26::DeviceImageBuffer<T, channels, width, height, Allocator,
+                                   format>;
 };
 
 template <ImageUtils26::Channels channels, ImageUtils26::Width width,

@@ -14,21 +14,48 @@ export module ImageUtils26:BufferAdaptor;
 
 import std;
 import :BufferBase;
+import :ColorConversion;
+import :Transforms;
+import :TypedValues;
 
 export namespace ImageUtils26 {
 
 template <typename DataTypeT, auto ChannelsT = ImageUtils26::RuntimeChannels{},
           auto WidthT = ImageUtils26::RuntimeWidth{},
-          auto HeightT = ImageUtils26::RuntimeHeight{}>
+          auto HeightT = ImageUtils26::RuntimeHeight{},
+          ImageFormat FormatV = ImageFormat::Unspecified>
 class ImageBufferAdaptor
     : public ImageUtils26::ImageBufferBase<DataTypeT, ChannelsT, WidthT,
-                                           HeightT> {
+                                           HeightT, FormatV> {
+  using Base =
+      ImageBufferBase<DataTypeT, ChannelsT, WidthT, HeightT, FormatV>;
+
  public:
+  using Memory = HostMemory;
+  // Converts the pixels of a buffer in another format
+  template <typename Src, typename M = Memory>
+    requires ColorConvertible<ImageBufferAdaptor, Src>
+  std::expected<void, std::string> operator=(const Src& src) {
+    return assignColor(src, *this);
+  }
+  // Resizes, transposes, mirrors or rotates into this buffer
+  template <Transform Op, typename Src, typename M = Memory>
+    requires Transformable<ImageBufferAdaptor, Src, Op>
+  std::expected<void, std::string> operator=(
+      const Transformed<Op, Src>& t) {
+    return GeometryTransformer<M>::apply(t, *this);
+  }
+
   // The extents are only read for the ones that are not fixed
   ImageBufferAdaptor(std::span<DataTypeT> memory, const auto& channels,
+                     const auto& width, const auto& height,
+                     ImageFormat runtimeFormat = ImageFormat::Unspecified)
+      : Base(channels, width, height, runtimeFormat), m_memory(memory) {}
+  // A run time format says how many channels there are
+  ImageBufferAdaptor(std::span<DataTypeT> memory, ImageFormat runtimeFormat,
                      const auto& width, const auto& height)
-      : ImageBufferBase<DataTypeT, ChannelsT, WidthT, HeightT>(channels, width,
-                                                               height),
+    requires(FormatV == ImageFormat::Runtime)
+      : Base(channelsOf(runtimeFormat), width, height, runtimeFormat),
         m_memory(memory) {}
   ImageBufferAdaptor(std::span<DataTypeT> memory) : m_memory(memory) {}
 
@@ -68,19 +95,51 @@ template <typename DataTypeT,
           IsGeneralChannels auto ChannelsT = RuntimeChannels{},
           IsGeneralWidth auto WidthT = RuntimeWidth{},
           IsGeneralHeight auto HeightT = RuntimeHeight{},
-          IsGeneralStrideInBytes auto StrideT = RuntimeStrideInBytes{}>
+          IsGeneralStrideInBytes auto StrideT = RuntimeStrideInBytes{},
+          ImageFormat FormatV = ImageFormat::Unspecified>
 class PitchedImageBufferAdaptor
     : public PixelSpec<DataTypeT, ChannelsT, HeightT>,
+      public FormatHolder<FormatV>,
       private WidthExtent<WidthT>,
       private StrideExtent<StrideT> {
  public:
+  static_assert(formatMatches(FormatV, ChannelsT),
+                "channel count does not match the image format");
+  static constexpr ImageFormat format = FormatV;
+  using Memory = HostMemory;
+
+  // Converts the pixels of a buffer in another format
+  template <typename Src, typename M = Memory>
+    requires ColorConvertible<PitchedImageBufferAdaptor, Src>
+  std::expected<void, std::string> operator=(const Src& src) {
+    return assignColor(src, *this);
+  }
+  // Resizes, transposes, mirrors or rotates into this buffer
+  template <Transform Op, typename Src, typename M = Memory>
+    requires Transformable<PitchedImageBufferAdaptor, Src, Op>
+  std::expected<void, std::string> operator=(
+      const Transformed<Op, Src>& t) {
+    return GeometryTransformer<M>::apply(t, *this);
+  }
+
   constexpr PitchedImageBufferAdaptor(std::span<DataTypeT> memory,
                                       const auto& channels, const auto& width,
-                                      const auto& height, const auto& stride)
+                                      const auto& height, const auto& stride,
+                                      ImageFormat runtimeFormat =
+                                          ImageFormat::Unspecified)
       : PixelSpec<DataTypeT, ChannelsT, HeightT>(channels, height),
+        FormatHolder<FormatV>(runtimeFormat),
         WidthExtent<WidthT>(width),
         StrideExtent<StrideT>(stride),
         m_memory(memory) {}
+
+  constexpr PitchedImageBufferAdaptor(std::span<DataTypeT> memory,
+                                      ImageFormat runtimeFormat,
+                                      const auto& width, const auto& height,
+                                      const auto& stride)
+    requires(FormatV == ImageFormat::Runtime)
+      : PitchedImageBufferAdaptor(memory, channelsOf(runtimeFormat), width,
+                                  height, stride, runtimeFormat) {}
 
   constexpr DataTypeT* ptr() const { return m_memory.data(); }
   constexpr Width width() const { return WidthExtent<WidthT>::get(); }

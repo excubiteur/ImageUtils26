@@ -22,17 +22,22 @@ import :BufferForward;
 
 export namespace NvUtils26 {
 
-template <typename DataTypeT, auto ChannelsT, auto WidthT, auto HeightT>
+template <typename DataTypeT, auto ChannelsT, auto WidthT, auto HeightT,
+          ImageUtils26::ImageFormat FormatV>
 class HostImageBuffer
     : public ImageUtils26::ImageBufferAdaptor<DataTypeT, ChannelsT, WidthT,
-                                              HeightT> {
+                                              HeightT, FormatV> {
+  using Base = ImageUtils26::ImageBufferAdaptor<DataTypeT, ChannelsT, WidthT,
+                                                HeightT, FormatV>;
+
  public:
-  using ImageUtils26::ImageBufferAdaptor<DataTypeT, ChannelsT, WidthT,
-                                         HeightT>::ImageBufferAdaptor;
+  using Base::Base;
+  using Base::operator=;  // else hidden by the implicit ones
 
   template <typename Allocator>
   using DeviceBufferType =
-      DeviceImageBuffer<DataTypeT, ChannelsT, WidthT, HeightT, Allocator>;
+      DeviceImageBuffer<DataTypeT, ChannelsT, WidthT, HeightT, Allocator,
+                        FormatV>;
 
   template <typename Allocator = DefaultAllocator>
   std::expected<DeviceBufferType<Allocator>, std::string> toDevice(
@@ -40,9 +45,16 @@ class HostImageBuffer
       std::optional<cudaStream_t> deallocationStream = std::nullopt) const {
     using CurrentDeviceBufferType = DeviceBufferType<Allocator>;
 
-    CurrentDeviceBufferType buffer(this->channels(), this->width(),
-                                   this->height(), allocationStream,
-                                   deallocationStream);
+    CurrentDeviceBufferType buffer = [&] {
+      if constexpr (FormatV == ImageUtils26::ImageFormat::Runtime)
+        return CurrentDeviceBufferType(this->imageFormat(), this->width(),
+                                       this->height(), allocationStream,
+                                       deallocationStream);
+      else
+        return CurrentDeviceBufferType(this->channels(), this->width(),
+                                       this->height(), allocationStream,
+                                       deallocationStream);
+    }();
 
     return buffer.state()
         .and_then([this, &buffer, &allocationStream] { 

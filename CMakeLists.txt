@@ -50,10 +50,14 @@ add_module_library(ImageUtils26
         src/ImageUtils26/Abbreviated.cppm
         src/ImageUtils26/BufferAdaptor.cppm
         src/ImageUtils26/BufferBase.cppm
+        src/ImageUtils26/ColorConversion.cppm
         src/ImageUtils26/CoreAbbreviated.cppm
         src/ImageUtils26/Geometry.cppm
         src/ImageUtils26/ImageTraits.cppm
         src/ImageUtils26/ImageUtils26.cppm
+        src/ImageUtils26/Planar.cppm
+        src/ImageUtils26/Stitch.cppm
+        src/ImageUtils26/Transforms.cppm
         src/ImageUtils26/TypedValues.cppm)
 target_link_libraries(ImageUtils26 PUBLIC MetaUtils26::MetaUtils26)
 
@@ -61,6 +65,12 @@ if(IMAGEUTILS26_WITH_CUDA)
     find_package(CUDAToolkit REQUIRED)
     add_module_library(NvUtils26
         src/NvUtils26/Allocator.cppm
+        src/NvUtils26/AssignColor.cppm
+        src/NvUtils26/AssignGeometry.cppm
+        src/NvUtils26/DevicePlanarImageBuffer.cppm
+        src/NvUtils26/PlaneScratch.cppm
+        src/NvUtils26/Stitch.cppm
+        src/NvUtils26/Nppi.cppm
         src/NvUtils26/BufferForward.cppm
         src/NvUtils26/DataType.cppm
         src/NvUtils26/DeviceBuffer.cppm
@@ -107,7 +117,11 @@ elseif(IMAGEUTILS26_WITH_IPP)
     set(IPP_SHARED OFF)              # static; ON for shared
     find_package(IPP CONFIG REQUIRED)  # uppercase IPP
     add_module_library(IppUtils26
+        src/IppUtils26/AssignColor.cppm
+        src/IppUtils26/AssignGeometry.cppm
+        src/IppUtils26/PlaneScratch.cppm
         src/IppUtils26/ColorConversion.cppm
+        src/IppUtils26/Ippcc.cppm
         src/IppUtils26/DataType.cppm
         src/IppUtils26/Filtering.cppm
         src/IppUtils26/IppError.cppm
@@ -132,6 +146,37 @@ if(IMAGEUTILS26_BUILD_EXAMPLES)
         add_executable(ColorConversionTests test/ColorConversionTests.cpp)
         target_link_libraries(ColorConversionTests PRIVATE ${COLOR_LIBRARY})
         add_test(NAME ColorConversion COMMAND ColorConversionTests)
+    endif()
+
+    if(TARGET IppUtils26)
+        add_executable(ColorAssignmentTests test/ColorAssignmentTests.cpp)
+        target_link_libraries(ColorAssignmentTests PRIVATE IppUtils26)
+        add_test(NAME ColorAssignment COMMAND ColorAssignmentTests)
+    endif()
+
+    if(TARGET IppUtils26)
+        add_executable(GeometryAssignmentTests test/GeometryAssignmentTests.cpp)
+        target_link_libraries(GeometryAssignmentTests PRIVATE IppUtils26)
+        add_test(NAME GeometryAssignment COMMAND GeometryAssignmentTests)
+    endif()
+
+    if(TARGET IppUtils26)
+        add_executable(RuntimeSourceTests test/RuntimeSourceTests.cpp)
+        target_link_libraries(RuntimeSourceTests PRIVATE IppUtils26)
+        add_test(NAME RuntimeSource COMMAND RuntimeSourceTests)
+    endif()
+
+    if(TARGET IppUtils26)
+        add_executable(PlanarTests test/PlanarTests.cpp)
+        target_link_libraries(PlanarTests PRIVATE IppUtils26)
+        add_test(NAME Planar COMMAND PlanarTests)
+    endif()
+
+    if(TARGET NvUtils26)
+        # Needs a CUDA device
+        add_executable(StitchTests test/StitchTests.cpp)
+        target_link_libraries(StitchTests PRIVATE NvUtils26)
+        add_test(NAME Stitch COMMAND StitchTests)
     endif()
 
     # The distance transform examples read ../images/*.raw, so are not tests.

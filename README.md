@@ -42,6 +42,84 @@ find_package(ImageUtils26 CONFIG REQUIRED)
 target_link_libraries(app PRIVATE ImageUtils26::NvUtils26)
 ```
 
+## Colour conversion by assignment
+
+Image buffers take an `ImageFormat` as their last template argument. It defaults to `Unspecified`.
+Assigning between two different formats converts, with one NPP or IPP call.
+
+```cpp
+import ImageUtils26;
+import IppUtils26;  // host buffers; NvUtils26 for DeviceImageBuffer
+
+if (auto converted = (bgr = rgb); !converted) std::println("{}", converted.error());
+```
+
+- A pair the library has no single function for does not compile. NPP and IPP cover different pairs.
+- Both buffers need the same data type, size and kind of memory (host or device).
+- Assigning between buffers of the same type still rebinds or moves, as before.
+- NPP conversions run on `conversionStream()`, the default stream unless `setConversionStream` is called.
+
+### Run time format
+
+A source can carry its format as a value. Its size and stride can be run time values too.
+
+```cpp
+PitchedImageBufferAdaptor<const std::uint8_t, RuntimeChannels{}, RuntimeWidth{},
+                          RuntimeHeight{}, RuntimeStrideInBytes{},
+                          ImageFormat::Runtime>
+    src{memory, format, width, height, stride};
+auto converted = (bgr = src);
+```
+
+An unsupported pair is then an error at run time, and a matching format is copied. The destination's
+format stays a compile time one.
+
+### Planar and semi-planar formats
+
+`PlanarImageBufferAdaptor` is a non owning view of up to four planes, in the order the format names them.
+
+```cpp
+PlanarImageBufferAdaptor<std::uint8_t, ImageFormat::NV12> nv12{
+    width, height, {{luma, lumaStride}, {chroma, chromaStride}}};
+auto converted = (rgb = nv12);
+```
+
+- Names ending in `Planar` have one plane per component. `NV12`, `NV21` and `YCbCr411SemiPlanar` have two.
+- A source may use `ImageFormat::Runtime`.
+- For device memory pass `DeviceMemory` as the last template argument.
+- Geometry works plane by plane. Semi-planar chroma is split into temporary planes where needed.
+- A quarter turn or transpose of 4:2:2 or 4:1:1 turns the chroma and then resamples it, which loses
+  detail. `rotated<90>(src, Interpolation::Nearest)` chooses the filter; linear is the default.
+- `P010` uses 16 bit samples. NPP converts it to 8 or 16 bit RGB or RGBA, after
+  `src.setColorSpace(ColorSpace::BT2020)` (or `BT709`, `BT601FullRange`). IPP has no conversion for it.
+- `NvUtils26::DevicePlanarImageBuffer` owns planes in device memory, with `fromHost`, `toHost` and
+  `NvUtils26::toDevice(hostView)`.
+
+### Stitching host images into one device buffer
+
+```cpp
+device = stitched(hosts);          // stacked; stitched(hosts, 4) for a grid of 4 columns
+stitched(hosts) = device;          // and back
+```
+
+`hosts` is a contiguous range of equally sized host views or buffers of one format, interleaved or
+planar. The device buffer must be exactly the size of the grid; unused cells are left as they are.
+Sizes are 16 bit, so neither side of the grid may exceed 65535 pixels. The copies use the device
+buffer's `conversionStream()`.
+
+## Geometry by assignment
+
+```cpp
+bgr = resized(src);                       // linear; or Nearest, Cubic, Lanczos
+bgr = transposed(src);
+bgr = mirrored<Mirror::LeftRight>(src);   // or UpDown
+bgr = rotated<90>(src);                   // clockwise; 90, 180 or 270
+```
+
+Each returns `std::expected`. Source and destination need the same format, data type and memory, and
+different pixels. 4:2:2 formats are excluded. Apart from `resized`, the destination size must match
+exactly. Under IPP, `resized` allocates its work buffers on every call and does no antialiasing.
+
 ## Examples
 
 `IPPDistanceTransform`: distance transform with Intel IPP.

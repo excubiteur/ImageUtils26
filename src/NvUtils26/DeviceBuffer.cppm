@@ -93,6 +93,7 @@ class DeviceBuffer {
   }
 
   void* memory() { return m_memory; }
+  const void* memory() const { return m_memory; }
 
  private:
   void* m_memory{};

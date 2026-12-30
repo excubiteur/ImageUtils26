@@ -13,6 +13,11 @@
 export module NvUtils26;
 
 export import :Allocator;
+export import :AssignColor;
+export import :AssignGeometry;
+export import :DevicePlanarImageBuffer;
+export import :PlaneScratch;
+export import :Stitch;
 export import :BufferForward;
 export import :DataType;
 export import :DeviceBuffer;

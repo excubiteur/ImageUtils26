@@ -14,6 +14,7 @@ export module ImageUtils26:BufferBase;
 
 import std;
 import :TypedValues;
+import :ColorConversion;
 
 export namespace ImageUtils26 {
 
@@ -120,16 +121,25 @@ struct StaticImageSize<DataTypeT, ChannelsT, WidthT, HeightT> {
 template <typename DataTypeT,
           IsGeneralChannels auto ChannelsT = RuntimeChannels{},
           IsGeneralWidth auto WidthT = RuntimeWidth{},
-          IsGeneralHeight auto HeightT = RuntimeHeight{}>
+          IsGeneralHeight auto HeightT = RuntimeHeight{},
+          ImageFormat FormatV = ImageFormat::Unspecified>
 class ImageBufferBase
     : public PixelSpec<DataTypeT, ChannelsT, HeightT>,
       public StaticImageSize<DataTypeT, ChannelsT, WidthT, HeightT>,
+      public FormatHolder<FormatV>,
       private WidthExtent<WidthT> {
  public:
+  static_assert(formatMatches(FormatV, ChannelsT),
+                "channel count does not match the image format");
+  static_assert(!isPlanar(FormatV), "use PlanarImageBufferAdaptor");
+  static constexpr ImageFormat format = FormatV;
+
   constexpr ImageBufferBase() = default;
   constexpr ImageBufferBase(const auto& channels, const auto& width,
-                            const auto& height)
+                            const auto& height,
+                            ImageFormat runtimeFormat = ImageFormat::Unspecified)
       : PixelSpec<DataTypeT, ChannelsT, HeightT>(channels, height),
+        FormatHolder<FormatV>(runtimeFormat),
         WidthExtent<WidthT>(width) {}
 
   constexpr Width width() const { return WidthExtent<WidthT>::get(); }

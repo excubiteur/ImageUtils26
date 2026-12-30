@@ -21,7 +21,9 @@ export namespace NvUtils26 {
 
 template <typename DataTypeT, auto ChannelsT = ImageUtils26::RuntimeChannels{},
           auto WidthT = ImageUtils26::RuntimeWidth{},
-          auto HeightT = ImageUtils26::RuntimeHeight{}>
+          auto HeightT = ImageUtils26::RuntimeHeight{},
+          ImageUtils26::ImageFormat FormatV =
+              ImageUtils26::ImageFormat::Unspecified>
 class HostImageBuffer;
 
 template <typename DataTypeT,
@@ -34,7 +36,9 @@ class HostStridedDataBuffer;
 template <typename DataTypeT, auto ChannelsT = ImageUtils26::RuntimeChannels{},
           auto WidthT = ImageUtils26::RuntimeWidth{},
           auto HeightT = ImageUtils26::RuntimeHeight{},
-          typename Allocator = DefaultAllocator>
+          typename Allocator = DefaultAllocator,
+          ImageUtils26::ImageFormat FormatV =
+              ImageUtils26::ImageFormat::Unspecified>
 class DeviceImageBuffer;
 
 template <typename DataTypeT,

@@ -15,11 +15,13 @@ export module ImageUtils26:ImageTraits;
 import std;
 import :TypedValues;
 import :BufferAdaptor;
+import :ColorConversion;
 
 export namespace ImageUtils26 {
 
 template <typename DataType, ImageUtils26::Channels channels,
-          ImageUtils26::Width width, ImageUtils26::Height height>
+          ImageUtils26::Width width, ImageUtils26::Height height,
+          ImageFormat format = ImageFormat::Unspecified>
 struct ImageBufferProperties;
 
 template <ImageUtils26::Channels channels, ImageUtils26::Width width,
@@ -50,14 +52,15 @@ struct ImageProperties : ImageDimensions<width, height> {
 };
 
 template <typename T, ImageUtils26::Channels channels,
-          ImageUtils26::Width width, ImageUtils26::Height height>
+          ImageUtils26::Width width, ImageUtils26::Height height,
+          ImageFormat format>
 struct ImageBufferProperties : ImageProperties<channels, width, height> {
   static constexpr std::size_t bufferSize = (channels * ImageUtils26::SizeOfPixelChannel<T> * width * height).value;
   static constexpr std::size_t elementCount = bufferSize / sizeof(T);
 
   using DataType = T;
 
-  using ImageBufferAdaptor = ImageUtils26::ImageBufferAdaptor<T, channels, width, height>;  
+  using ImageBufferAdaptor = ImageUtils26::ImageBufferAdaptor<T, channels, width, height, format>;  
 };
 
 }  // namespace ImageUtils26

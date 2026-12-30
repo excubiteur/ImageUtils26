@@ -12,8 +12,11 @@
 
 export module IppUtils26;
 
+export import :AssignColor;
+export import :AssignGeometry;
 export import :ColorConversion;
 export import :DataType;
+export import :PlaneScratch;
 export import :Filtering;
 export import :IppError;
 export import :Reflect;

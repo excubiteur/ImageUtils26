@@ -206,3 +206,21 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ImageUtils26Config.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/ImageUtils26ConfigVersion.cmake
     DESTINATION ${config_dir})
 install(FILES LICENSE DESTINATION licenses)
+
+# Tutorials, to be read in order. Not tests.
+add_executable(Tutorial_01_buffers examples/tutorial/01_buffers.cpp)
+target_link_libraries(Tutorial_01_buffers PRIVATE ImageUtils26)
+if(TARGET NvUtils26)
+    target_link_libraries(Tutorial_01_buffers PRIVATE NvUtils26)
+    target_compile_definitions(Tutorial_01_buffers PRIVATE TUTORIAL_HAS_CUDA)
+endif()
+if(TARGET IppUtils26)
+    foreach(name 02_colour 03_geometry 04_planar 05_runtime)
+        add_executable(Tutorial_${name} examples/tutorial/${name}.cpp)
+        target_link_libraries(Tutorial_${name} PRIVATE IppUtils26)
+    endforeach()
+endif()
+if(TARGET NvUtils26)
+    add_executable(Tutorial_06_device examples/tutorial/06_device.cpp)
+    target_link_libraries(Tutorial_06_device PRIVATE NvUtils26)
+endif()

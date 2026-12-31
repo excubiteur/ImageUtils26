@@ -62,7 +62,7 @@ add_module_library(ImageUtils26
 target_link_libraries(ImageUtils26 PUBLIC MetaUtils26::MetaUtils26)
 
 if(IMAGEUTILS26_WITH_CUDA)
-    find_package(CUDAToolkit REQUIRED)
+    find_package(CUDAToolkit 13.5 REQUIRED)
     add_module_library(NvUtils26
         src/NvUtils26/Allocator.cppm
         src/NvUtils26/AssignColor.cppm

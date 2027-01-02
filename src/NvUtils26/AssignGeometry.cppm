@@ -81,11 +81,15 @@ struct GeometryTransformer<DeviceMemory> {
         NppStatus status{};
         if constexpr (Op == Transform::Resize) {
           int mode{NPPI_INTER_LINEAR};
+          if (t.interpolation == Interpolation::Super &&
+              (to.width > from.width || to.height > from.height))
+            return std::unexpected{"transform: Super only shrinks"};
           switch (t.interpolation) {
             case Interpolation::Nearest: mode = NPPI_INTER_NN; break;
             case Interpolation::Linear: break;
             case Interpolation::Cubic: mode = NPPI_INTER_CUBIC; break;
             case Interpolation::Lanczos: mode = NPPI_INTER_LANCZOS; break;
+            case Interpolation::Super: mode = NPPI_INTER_SUPER; break;
           }
           status = [:function:](in, inStep, from, fromRect, out, outStep, to,
                                 toRect, mode, *context);

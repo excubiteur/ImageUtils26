@@ -24,22 +24,36 @@ export namespace ImageUtils26 {
 
 template <>
 struct PlaneScratch<DeviceMemory> {
-  // Waits for the work queued on the stream before freeing
+  // The free is ordered on the stream, after the work queued there, so nothing
+  // waits. Devices without stream ordered allocation wait for the stream first.
   struct Free {
     void* stream{};
+    bool streamOrdered{};
     void operator()(std::byte* memory) const {
-      cudaStreamSynchronize(static_cast<cudaStream_t>(stream));
-      cudaFree(memory);
+      const auto queue = static_cast<cudaStream_t>(stream);
+      if (streamOrdered) {
+        cudaFreeAsync(memory, queue);
+      } else {
+        cudaStreamSynchronize(queue);
+        cudaFree(memory);
+      }
     }
   };
 
   static std::expected<std::unique_ptr<std::byte, Free>, std::string> allocate(
       std::size_t bytes, void* stream) {
     void* memory{};
-    if (auto ok = NvUtils26::checkResult(cudaMalloc(&memory, bytes)); !ok)
+    cudaError_t error = cudaMallocAsync(&memory, bytes,
+                                        static_cast<cudaStream_t>(stream));
+    const bool streamOrdered = error != cudaErrorNotSupported;
+    if (!streamOrdered) {
+      cudaGetLastError();  // clears the failure handled here
+      error = cudaMalloc(&memory, bytes);
+    }
+    if (auto ok = NvUtils26::checkResult(error); !ok)
       return std::unexpected{ok.error()};
     return std::unique_ptr<std::byte, Free>{static_cast<std::byte*>(memory),
-                                            Free{stream}};
+                                            Free{stream, streamOrdered}};
   }
 
   // Each row is gathered with 2-D copies whose "rows" are single samples, so

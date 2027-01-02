@@ -14,6 +14,7 @@ module;
 
 #include <cuda_runtime.h>
 #include <nppdefs.h>
+#include <nppi_color_conversion.h>
 
 export module NvUtils26:AssignColor;
 
@@ -58,6 +59,75 @@ consteval PlanarFunction planarFunction() {
 }
 
 }  // namespace NvUtils26
+
+// Not exported: invisible to importers.
+namespace NvUtils26::TwistPrivate {
+
+using namespace ImageUtils26;
+
+consteval bool startsWithAny(ImageFormat format,
+                             std::initializer_list<std::string_view> names) {
+  return std::ranges::any_of(names, [format](std::string_view name) {
+    return formatName(format).starts_with(name);
+  });
+}
+
+// Whether the conversion does YUV to RGB arithmetic, so that the source's
+// colour space matters
+template <ImageFormat From, ImageFormat To>
+inline constexpr bool needsMatrix =
+    startsWithAny(From, {"YUV", "YCbCr", "YCrCb", "NV"}) &&
+    startsWithAny(To, {"RGB", "BGR"});
+
+// YUV to RGB with the matrix and range the source declares
+template <ImageFormat From, ImageFormat To, typename T, typename Src,
+          typename Dst>
+std::expected<void, std::string> twistConvert(const Src& src, Dst& dst) {
+  using enum ImageFormat;
+  constexpr bool semiPlanar = From == NV12;
+  constexpr bool planar = From == YUV420Planar || From == YCbCr420Planar ||
+                          From == YCrCb420Planar;
+  if constexpr (!std::same_as<T, std::uint8_t> || !(semiPlanar || planar) ||
+                !(To == RGB || To == BGR)) {
+    return std::unexpected{std::string{
+        "colour conversion: the source colour space cannot be honoured here"}};
+  } else {
+    if (auto ok = checkPlanes(src); !ok) return ok;
+    if (src.width() != dst.width() || src.height() != dst.height())
+      return std::unexpected{std::string{"colour conversion: sizes differ"}};
+    const auto twist = yuvToRgbTwist(src.colorSpace(), To == BGR);
+    float matrix[3][4];
+    for (int row = 0; row < 3; ++row)
+      std::ranges::copy((*twist)[row], matrix[row]);
+
+    auto context = makeStreamContext(
+        static_cast<cudaStream_t>(dst.conversionStream()));
+    if (!context) return std::unexpected{context.error()};
+
+    // NPP wants U before V
+    constexpr int u = From == YCrCb420Planar ? 2 : 1;
+    const NppiSize roi{dst.width().value, dst.height().value};
+    const auto data = [&src](int i) { return src.plane(i).memory.data(); };
+    const auto step = [&src](int i) {
+      return static_cast<int>(src.plane(i).stride.value);
+    };
+    NppStatus status{};
+    if constexpr (semiPlanar) {
+      const Npp8u* planes[2]{data(0), data(1)};
+      int steps[2]{step(0), step(1)};
+      status = nppiNV12ToRGB_8u_ColorTwist32f_P2C3R_Ctx(
+          planes, steps, dst.ptr(), pitchOf(dst), roi, matrix, *context);
+    } else {
+      const Npp8u* planes[3]{data(0), data(u), data(3 - u)};
+      int steps[3]{step(0), step(u), step(3 - u)};
+      status = nppiYUV420ToRGB_8u_ColorTwist32f_P3C3R_Ctx(
+          planes, steps, dst.ptr(), pitchOf(dst), roi, matrix, *context);
+    }
+    return checkStatus(status).transform([](auto&&) {});
+  }
+}
+
+}  // namespace NvUtils26::TwistPrivate
 
 export namespace ImageUtils26 {
 
@@ -105,6 +175,10 @@ struct ColorConverter<DeviceMemory> {
     if constexpr (isPlanar(From) && isPlanar(To) && samePlanes(From, To)) {
       return copy(src, dst);
     } else if constexpr (isPlanar(From) || isPlanar(To)) {
+      if constexpr (From != ImageFormat::P010 &&
+                    NvUtils26::TwistPrivate::needsMatrix<From, To>)
+        if (src.colorSpace() != ColorSpace::Unspecified)
+          return NvUtils26::TwistPrivate::twistConvert<From, To, T>(src, dst);
       static constexpr auto found = NvUtils26::planarFunction<From, To, T>();
       static constexpr auto function = found.function;
       auto context = NvUtils26::makeStreamContext(
@@ -131,10 +205,16 @@ struct ColorConverter<DeviceMemory> {
           };
         }
       }();
-      if constexpr (From == ImageFormat::P010)
-        if (src.colorSpace() == ColorSpace::Unspecified)
+      if constexpr (From == ImageFormat::P010) {
+        const auto space = src.colorSpace();
+        if (space == ColorSpace::Unspecified)
           return std::unexpected{
               std::string{"colour conversion: set the source colour space"}};
+        if (space != ColorSpace::BT601FullRange &&
+            space != ColorSpace::BT709 && space != ColorSpace::BT2020)
+          return std::unexpected{std::string{
+              "colour conversion: P010 does not support this colour space"}};
+      }
       const auto status =
           invokePlanar<found.from, found.to, found.layoutOnly, NppStatus, T>(
               call, src, dst,

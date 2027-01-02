@@ -66,7 +66,7 @@ int main() {
   flipped.print("mirrored left to right");
 
   // Resizing takes its target size from the destination.
-  // Interpolation: Nearest, Linear (default), Cubic or Lanczos.
+  // Interpolation: Nearest, Linear (default), Cubic, Lanczos or Super.
   Picture large{6, 4};
   Image largeView = large.view();
   must(largeView = resized(src, Interpolation::Nearest));

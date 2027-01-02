@@ -64,6 +64,7 @@ std::expected<void, std::string> resize(const T* src, int srcStep,
       I == Nearest  ? "Nearest"
       : I == Linear ? "Linear"
       : I == Cubic  ? "Cubic"
+      : I == Super  ? "Super"
                     : "Lanczos";
   static constexpr auto named = [](std::string_view op) consteval {
     return findFunction("ippiResize" + std::string{op} + "_" +
@@ -78,6 +79,7 @@ std::expected<void, std::string> resize(const T* src, int srcStep,
   constexpr auto type = I == Nearest  ? ippNearest
                         : I == Linear ? ippLinear
                         : I == Cubic  ? ippCubic
+                        : I == Super  ? ippSuper
                                       : ippLanczos;
   int specSize{}, initSize{}, workSize{};
   if (auto ok = ippResult(
@@ -101,7 +103,7 @@ std::expected<void, std::string> resize(const T* src, int srcStep,
     return ok;
   std::vector<Ipp8u> work(workSize);
 
-  if constexpr (I == Nearest)
+  if constexpr (I == Nearest || I == Super)  // these take no border
     return ippResult([:run:](src, srcStep, dst, dstStep, IppiPoint{0, 0},
                              dstSize, spec, work.data()));
   else
@@ -139,6 +141,9 @@ struct GeometryTransformer<HostMemory> {
       int inStep = pitchOf(src), outStep = pitchOf(dst);
 
       if constexpr (Op == Transform::Resize) {
+        if (t.interpolation == Interpolation::Super &&
+            (to.width > from.width || to.height > from.height))
+          return std::unexpected{"transform: Super only shrinks"};
         switch (t.interpolation) {
           case Interpolation::Nearest:
             return IppUtils26::resize<Interpolation::Nearest, T, N>(
@@ -151,6 +156,9 @@ struct GeometryTransformer<HostMemory> {
                 in, inStep, from, out, outStep, to);
           case Interpolation::Lanczos:
             return IppUtils26::resize<Interpolation::Lanczos, T, N>(
+                in, inStep, from, out, outStep, to);
+          case Interpolation::Super:
+            return IppUtils26::resize<Interpolation::Super, T, N>(
                 in, inStep, from, out, outStep, to);
         }
         return std::unexpected{"transform: unknown interpolation"};

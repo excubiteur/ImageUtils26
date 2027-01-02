@@ -95,8 +95,49 @@ constexpr Channels channelsOf(ImageFormat format) {
 inline constexpr auto imageFormats = std::define_static_array(
     std::meta::enumerators_of(^^ImageFormat));
 
-// For sources whose pixels do not say how they were encoded (P010)
-enum class ColorSpace { Unspecified, BT601FullRange, BT709, BT2020 };
+// How YUV pixels were encoded, for sources whose format does not say. A name
+// without FullRange means studio (limited) range. Used on the device, for P010
+// and for 8 bit NV12 and planar 4:2:0 to RGB or BGR.
+enum class ColorSpace {
+  Unspecified,
+  BT601FullRange,
+  BT709,
+  BT2020,
+  BT601,
+  BT709FullRange,
+  BT2020FullRange
+};
+
+// Rows give R, G, B (or B, G, R). The first three columns multiply Y, U (Cb)
+// and V (Cr). The last holds the offsets of Y, U and V, in that order whatever
+// the row order, added before multiplying. This is the layout of NPP's YUV to
+// RGB colour twists.
+using ColorTwist = std::array<std::array<float, 4>, 3>;
+
+constexpr std::optional<ColorTwist> yuvToRgbTwist(ColorSpace space, bool bgr) {
+  using enum ColorSpace;
+  if (space == Unspecified) return std::nullopt;
+  const bool full = space == BT601FullRange || space == BT709FullRange ||
+                    space == BT2020FullRange;
+  const bool bt601 = space == BT601 || space == BT601FullRange;
+  const bool bt709 = space == BT709 || space == BT709FullRange;
+  const double kr = bt601 ? 0.299 : bt709 ? 0.2126 : 0.2627;
+  const double kb = bt601 ? 0.114 : bt709 ? 0.0722 : 0.0593;
+  const double kg = 1 - kr - kb;
+  const double y = full ? 1.0 : 255.0 / 219;
+  const double c = full ? 1.0 : 255.0 / 224;
+  const auto f = [](double v) { return static_cast<float>(v); };
+
+  ColorTwist m{{{f(y), 0, f(2 * (1 - kr) * c), 0},
+                {f(y), f(-2 * kb * (1 - kb) / kg * c),
+                 f(-2 * kr * (1 - kr) / kg * c), 0},
+                {f(y), f(2 * (1 - kb) * c), 0, 0}}};
+  if (bgr) std::swap(m[0], m[2]);
+  // Set after the swap: these belong to the inputs, not to the rows
+  m[0][3] = full ? 0.f : -16.f;
+  m[1][3] = m[2][3] = -128.f;
+  return m;
+}
 
 // P010 alone may convert to a different sample type
 template <ImageFormat From, typename SrcT, typename DstT>

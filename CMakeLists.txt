@@ -73,6 +73,7 @@ if(IMAGEUTILS26_WITH_CUDA)
         src/NvUtils26/Stitch.cppm
         src/NvUtils26/Nppi.cppm
         src/NvUtils26/BufferForward.cppm
+        src/NvUtils26/Completion.cppm
         src/NvUtils26/DataType.cppm
         src/NvUtils26/DeviceBuffer.cppm
         src/NvUtils26/DeviceImageBuffer.cppm
@@ -172,6 +173,12 @@ if(IMAGEUTILS26_BUILD_EXAMPLES)
     endif()
 
     if(TARGET IppUtils26)
+        add_executable(SuperResizeTests test/SuperResizeTests.cpp)
+        target_link_libraries(SuperResizeTests PRIVATE IppUtils26)
+        add_test(NAME SuperResize COMMAND SuperResizeTests)
+    endif()
+
+    if(TARGET IppUtils26)
         add_executable(PlanarTests test/PlanarTests.cpp)
         target_link_libraries(PlanarTests PRIVATE IppUtils26)
         add_test(NAME Planar COMMAND PlanarTests)
@@ -182,6 +189,12 @@ if(IMAGEUTILS26_BUILD_EXAMPLES)
         add_executable(StitchTests test/StitchTests.cpp)
         target_link_libraries(StitchTests PRIVATE NvUtils26)
         add_test(NAME Stitch COMMAND StitchTests)
+        add_executable(ColorAndScaleTests test/ColorAndScaleTests.cpp)
+        target_link_libraries(ColorAndScaleTests PRIVATE NvUtils26)
+        add_test(NAME ColorAndScale COMMAND ColorAndScaleTests)
+        add_executable(CompletionTests test/CompletionTests.cpp)
+        target_link_libraries(CompletionTests PRIVATE NvUtils26)
+        add_test(NAME Completion COMMAND CompletionTests)
         add_executable(LabelingTests test/LabelingTests.cpp)
         target_link_libraries(LabelingTests PRIVATE NvUtils26)
         add_test(NAME Labeling COMMAND LabelingTests)

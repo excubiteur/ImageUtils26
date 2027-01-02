@@ -18,7 +18,9 @@ import :ColorConversion;
 
 export namespace ImageUtils26 {
 
-enum class Interpolation { Nearest, Linear, Cubic, Lanczos };
+// Super averages the source area under each destination pixel, so it does not
+// alias. It is only for shrinking (neither dimension may grow).
+enum class Interpolation { Nearest, Linear, Cubic, Lanczos, Super };
 enum class Mirror { LeftRight, UpDown };
 
 // Rotations are clockwise

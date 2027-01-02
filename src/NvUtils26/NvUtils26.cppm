@@ -19,6 +19,7 @@ export import :DevicePlanarImageBuffer;
 export import :PlaneScratch;
 export import :Stitch;
 export import :BufferForward;
+export import :Completion;
 export import :DataType;
 export import :DeviceBuffer;
 export import :DeviceImageBuffer;

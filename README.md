@@ -11,6 +11,12 @@ C++26 image types and buffers, with GPU and CPU back ends.
 
 DeepStream support (`NvUtils26.Surface`, `NvUtils26.DeepStream`) is in [DeepStreamExamples](https://github.com/excubiteur/DeepStreamExamples).
 
+## Async use
+
+`NvUtils26::onStreamDone` and `NvUtils26::StreamGuard` let an event loop wait for
+the GPU without holding a thread. See [docs/boost-cobalt.md](docs/boost-cobalt.md)
+for Boost.Cobalt and AsyncVideoUtils26.
+
 ## Requirements
 
 GCC 16.2 (`-freflection`, `import std`), CMake 4.5+, Ninja, Conan 2.
@@ -92,6 +98,10 @@ auto converted = (rgb = nv12);
   detail. `rotated<90>(src, Interpolation::Nearest)` chooses the filter; linear is the default.
 - `P010` uses 16 bit samples. NPP converts it to 8 or 16 bit RGB or RGBA, after
   `src.setColorSpace(ColorSpace::BT2020)` (or `BT709`, `BT601FullRange`). IPP has no conversion for it.
+- On the device, 8 bit NV12 and planar 4:2:0 to RGB or BGR honour a colour space too: `BT601`,
+  `BT709` or `BT2020` (studio range), or their `FullRange` forms. Other YUV to RGB conversions
+  reject one. Left unspecified, NPP's fixed matrices apply.
+- `Interpolation::Super` only shrinks, and does so without aliasing.
 - `NvUtils26::DevicePlanarImageBuffer` owns planes in device memory, with `fromHost`, `toHost` and
   `NvUtils26::toDevice(hostView)`.
 
@@ -110,7 +120,7 @@ buffer's `conversionStream()`.
 ## Geometry by assignment
 
 ```cpp
-bgr = resized(src);                       // linear; or Nearest, Cubic, Lanczos
+bgr = resized(src);                       // linear; or Nearest, Cubic, Lanczos, Super
 bgr = transposed(src);
 bgr = mirrored<Mirror::LeftRight>(src);   // or UpDown
 bgr = rotated<90>(src);                   // clockwise; 90, 180 or 270
@@ -504,7 +514,7 @@ int main() {
   flipped.print("mirrored left to right");
 
   // Resizing takes its target size from the destination.
-  // Interpolation: Nearest, Linear (default), Cubic or Lanczos.
+  // Interpolation: Nearest, Linear (default), Cubic, Lanczos or Super.
   Picture large{6, 4};
   Image largeView = large.view();
   must(largeView = resized(src, Interpolation::Nearest));

@@ -29,6 +29,7 @@ export import :Handles;
 export import :HostImageBuffer;
 export import :HostStridedDataBuffer;
 export import :ImageTraits;
+export import :Labeling;
 export import :NppError;
 export import :Reflect;
 export import :StreamContext;

@@ -56,6 +56,7 @@ add_module_library(ImageUtils26
         src/ImageUtils26/ImageTraits.cppm
         src/ImageUtils26/ImageUtils26.cppm
         src/ImageUtils26/Planar.cppm
+        src/ImageUtils26/Present.cppm
         src/ImageUtils26/Stitch.cppm
         src/ImageUtils26/Transforms.cppm
         src/ImageUtils26/TypedValues.cppm)
@@ -82,6 +83,7 @@ if(IMAGEUTILS26_WITH_CUDA)
         src/NvUtils26/HostImageBuffer.cppm
         src/NvUtils26/HostStridedDataBuffer.cppm
         src/NvUtils26/ImageTraits.cppm
+        src/NvUtils26/Labeling.cppm
         src/NvUtils26/NppError.cppm
         src/NvUtils26/NvUtils26.cppm
         src/NvUtils26/Reflect.cppm
@@ -141,6 +143,9 @@ if(IMAGEUTILS26_BUILD_EXAMPLES)
     add_executable(GeometryTests test/GeometryTests.cpp)
     target_link_libraries(GeometryTests PRIVATE ImageUtils26)
     add_test(NAME Geometry COMMAND GeometryTests)
+    add_executable(PresentTests test/PresentTests.cpp)
+    target_link_libraries(PresentTests PRIVATE ImageUtils26)
+    add_test(NAME Present COMMAND PresentTests)
 
     if(COLOR_LIBRARY)
         add_executable(ColorConversionTests test/ColorConversionTests.cpp)
@@ -177,9 +182,12 @@ if(IMAGEUTILS26_BUILD_EXAMPLES)
         add_executable(StitchTests test/StitchTests.cpp)
         target_link_libraries(StitchTests PRIVATE NvUtils26)
         add_test(NAME Stitch COMMAND StitchTests)
+        add_executable(LabelingTests test/LabelingTests.cpp)
+        target_link_libraries(LabelingTests PRIVATE NvUtils26)
+        add_test(NAME Labeling COMMAND LabelingTests)
     endif()
 
-    # The distance transform examples read ../images/*.raw, so are not tests.
+    # The examples read ../images/*.raw, so are not tests.
     if(TARGET IppUtils26)
         add_executable(IPPDistanceTransform examples/IPPDistanceTransform.cpp)
         target_link_libraries(IPPDistanceTransform PRIVATE IppUtils26)
@@ -189,6 +197,8 @@ if(IMAGEUTILS26_BUILD_EXAMPLES)
     if(TARGET NvUtils26)
         add_executable(NPPDistanceTransform examples/NPPDistanceTransform.cpp)
         target_link_libraries(NPPDistanceTransform PRIVATE NvUtils26)
+        add_executable(NPPLabelMarkers examples/NPPLabelMarkers.cpp)
+        target_link_libraries(NPPLabelMarkers PRIVATE NvUtils26)
     endif()
 endif()
 

@@ -20,6 +20,7 @@ export import :CoreAbbreviated;
 export import :Geometry;
 export import :ImageTraits;
 export import :Planar;
+export import :Present;
 export import :Stitch;
 export import :Transforms;
 export import :TypedValues;

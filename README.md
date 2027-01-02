@@ -125,7 +125,12 @@ exactly. Under IPP, `resized` allocates its work buffers on every call and does 
 `IPPDistanceTransform`: distance transform with Intel IPP.
 `NPPDistanceTransform`: distance transform with NVIDIA NPP (needs a GPU to run).
 
-Both read `Dolphin1_313x317_8u.raw` and `TestImage3_diamond_64x64_8u.raw` (raw 8-bit grey) from `../images/`,
+`NPPLabelMarkers`: connected region labelling and label compression with NVIDIA NPP, one image at
+a time and then batched (needs a GPU to run). It reads the five images of
+[NVIDIA's sample](https://github.com/NVIDIA/CUDALibrarySamples/tree/master/NPP/batchedLabelMarkersAndCompression/images)
+from `../images/` and writes its results there. A missing image is reported and left out.
+
+The distance transform examples read `Dolphin1_313x317_8u.raw` and `TestImage3_diamond_64x64_8u.raw` (raw 8-bit grey) from `../images/`,
 relative to the working directory, and write their results there. The images are not in this repo.
 
 Extracted from [CppUtils26](https://github.com/excubiteur/CppUtils26). Public domain (Unlicense).
